@@ -1,0 +1,6 @@
+{
+  "name": "Nūn",
+  "description": "ن — Nūn: Illuminated Islamic calligraphy arcade physics game with custom stones, crescents, parchment worlds, and Hijaz procedural audio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

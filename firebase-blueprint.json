@@ -1,0 +1,164 @@
+{
+  "entities": {
+    "StoreConfig": {
+      "title": "StoreConfig",
+      "description": "Server-authoritative Vodafone Cash store settings managed only by admin.",
+      "type": "object",
+      "properties": {
+        "walletNumber": { "type": "string", "description": "11-digit Egyptian Vodafone Cash wallet number." },
+        "orderTtlMinutes": { "type": "integer", "description": "Order expiry window in minutes (5..240)." },
+        "noticeAr": { "type": "string", "description": "Arabic security & manual confirmation notice." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["walletNumber", "orderTtlMinutes", "noticeAr", "updatedAt"]
+    },
+    "CoinPackage": {
+      "title": "CoinPackage",
+      "description": "Authoritative coin recharge package catalog managed only by admin.",
+      "type": "object",
+      "properties": {
+        "titleAr": { "type": "string" },
+        "coins": { "type": "integer" },
+        "priceEgp": { "type": "integer" },
+        "badgeAr": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["titleAr", "coins", "priceEgp", "badgeAr", "sortOrder", "active", "updatedAt"]
+    },
+    "PlayerWallet": {
+      "title": "PlayerWallet",
+      "description": "Per-user wallet balance and block status; balance can only be modified by admin.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "coinBalance": { "type": "integer" },
+        "blocked": { "type": "boolean" },
+        "blockReason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "coinBalance", "blocked", "blockReason", "createdAt", "updatedAt"]
+    },
+    "CoinOrder": {
+      "title": "CoinOrder",
+      "description": "Manual Vodafone Cash recharge order with zero-trust server-verified pricing.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "playerName": { "type": "string" },
+        "orderCode": { "type": "string" },
+        "packageId": { "type": "string" },
+        "packageTitleAr": { "type": "string" },
+        "coins": { "type": "integer" },
+        "amountEgp": { "type": "integer" },
+        "walletNumber": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["AWAITING_PAYMENT", "PENDING_REVIEW", "APPROVED", "REJECTED", "EXPIRED"]
+        },
+        "senderPhone": { "type": "string" },
+        "txRef": { "type": "string" },
+        "txRefNorm": { "type": "string" },
+        "hasReceipt": { "type": "boolean" },
+        "rejectReason": { "type": "string" },
+        "expiresAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "playerName", "orderCode", "packageId", "packageTitleAr",
+        "coins", "amountEgp", "walletNumber", "status", "senderPhone",
+        "txRef", "txRefNorm", "hasReceipt", "rejectReason", "expiresAtMs",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "TxRefLock": {
+      "title": "TxRefLock",
+      "description": "Immutable claim lock preventing duplicate Vodafone Cash transaction reference reuse.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "orderId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "orderId", "createdAt"]
+    },
+    "OrderReceipt": {
+      "title": "OrderReceipt",
+      "description": "Compressed JPEG/PNG/WEBP receipt proof isolated to owner and admin.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "orderId": { "type": "string" },
+        "imageBase64": { "type": "string" },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "image/png", "image/webp"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "orderId", "imageBase64", "mimeType", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Player notification generated when an order is approved or rejected by admin.",
+      "type": "object",
+      "properties": {
+        "titleAr": { "type": "string" },
+        "bodyAr": { "type": "string" },
+        "coinsDelta": { "type": "integer" },
+        "orderId": { "type": "string" },
+        "seen": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleAr", "bodyAr", "coinsDelta", "orderId", "seen", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable admin audit log entry.",
+      "type": "object",
+      "properties": {
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "targetId": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorEmail", "action", "targetId", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/store_config/{configId}": {
+      "schema": { "$ref": "#/entities/StoreConfig" },
+      "description": "Store wallet number and rules (doc id: main)."
+    },
+    "/coin_packages/{packageId}": {
+      "schema": { "$ref": "#/entities/CoinPackage" },
+      "description": "Coin recharge packages catalog."
+    },
+    "/players/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerWallet" },
+      "description": "Per-user coin wallet and moderation status."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/CoinOrder" },
+      "description": "Vodafone Cash coin purchase orders."
+    },
+    "/used_tx_refs/{txRefNorm}": {
+      "schema": { "$ref": "#/entities/TxRefLock" },
+      "description": "Unique transaction reference locks."
+    },
+    "/order_receipts/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderReceipt" },
+      "description": "Isolated receipt proof images."
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Player order review notifications."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Admin action audit trail."
+    }
+  }
+}

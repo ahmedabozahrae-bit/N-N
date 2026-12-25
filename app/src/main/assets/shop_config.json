@@ -1,0 +1,437 @@
+{
+  "version": 1,
+  "seasonTitleAr": "موسم المخطوطة الذهبية",
+  "seasonTitleEn": "Golden Folio Season",
+  "premiumPassPriceGold": 1200,
+  "duplicateRefundRatio": 0.5,
+  "giftMinLoyaltyLevel": 2,
+  "giftMaxPerDay": 3,
+  "dailyOfferCount": 4,
+  "weeklyOfferCount": 3,
+  "newItemIds": [
+    "STONE:QALAM_DIVINE",
+    "STONE:LIGHTNING_STORM",
+    "STONE:VOID_SINGULARITY",
+    "CRESCENT:SOVEREIGN_PRISM",
+    "CRESCENT:TEMPEST_THUNDER",
+    "CRESCENT:VOID_ECLIPSE",
+    "BACKGROUND:PARADISE_ROYAL_PALACE",
+    "BACKGROUND:TEMPEST_CITADEL",
+    "BACKGROUND:VOID_ECLIPSE_REALM"
+  ],
+  "heroSlides": [
+    {
+      "id": "hero_sovereign",
+      "badgeAr": "عرض أسطوري",
+      "badgeEn": "Mythic Showcase",
+      "titleAr": "مجموعة عرش النور",
+      "titleEn": "Sovereign Prism Set",
+      "subtitleAr": "تألق بأعلى درجات الفخامة البصرية بخصم باقة حقيقي 25%",
+      "subtitleEn": "Elevate your folio with a true 25% bundle saving",
+      "targetTab": "BUNDLES",
+      "targetId": "bundle_sovereign",
+      "accentHex": "#FFE082"
+    },
+    {
+      "id": "hero_chests",
+      "badgeAr": "نسب معلنة",
+      "badgeEn": "Disclosed Odds",
+      "titleAr": "صناديق الكنز الملكية",
+      "titleEn": "Royal Relic Chests",
+      "subtitleAr": "ضمان أسطوري خلال 10 فتحات وتعويض 50% ذهب عن المكرر",
+      "subtitleEn": "Guaranteed Mythic+ within 10 opens & 50% duplicate refund",
+      "targetTab": "CHESTS",
+      "targetId": "chest_royal",
+      "accentHex": "#C084FC"
+    },
+    {
+      "id": "hero_season",
+      "badgeAr": "الموسم الأول",
+      "badgeEn": "Season I",
+      "titleAr": "تذكرة المخطوطة الذهبية",
+      "titleEn": "Golden Folio Pass",
+      "subtitleAr": "10 مستويات بمسار مجاني ومسار تجميلي بدون أي Pay-to-Win",
+      "subtitleEn": "10 cosmetic tiers with fair free & gold-unlock tracks",
+      "targetTab": "SEASON",
+      "targetId": "season_pass",
+      "accentHex": "#34D399"
+    }
+  ],
+  "bundles": [
+    {
+      "id": "bundle_starter",
+      "nameAr": "باقة الكاتب المبتدئ",
+      "nameEn": "Initiate Folio Bundle",
+      "descriptionAr": "انطلاقة أنيقة تجمع الياقوت والذهب العتيق وليلة اللازورد",
+      "descriptionEn": "Elegant starter trio uniting Ruby, Sultan Gold & Lapis",
+      "discountPercent": 22,
+      "items": [
+        { "category": "STONE", "id": "RUBY_HEART" },
+        { "category": "CRESCENT", "id": "BURNISHED_GOLD" },
+        { "category": "BACKGROUND", "id": "MIDNIGHT_LAPIS" }
+      ]
+    },
+    {
+      "id": "bundle_oasis",
+      "nameAr": "باقة حديقة الحمراء",
+      "nameEn": "Alhambra Oasis Bundle",
+      "descriptionAr": "سحر الزمرد والرخام الأندلسي مع ساحة القصر الخضراء",
+      "descriptionEn": "Emerald grace paired with Andalus domes and garden vellum",
+      "discountPercent": 24,
+      "items": [
+        { "category": "STONE", "id": "JADE_SEAL" },
+        { "category": "CRESCENT", "id": "EMERALD_DOMES" },
+        { "category": "BACKGROUND", "id": "EMERALD_COURTYARD" }
+      ]
+    },
+    {
+      "id": "bundle_eclipse",
+      "nameAr": "باقة كسوف المجرة",
+      "nameEn": "Void Eclipse Bundle",
+      "descriptionAr": "قوة الأبعاد الكونية: ثقب العدم وكسوف المجرة وصدع السديم",
+      "descriptionEn": "Cosmic singularity orb, eclipse vessel and abyssal realm",
+      "discountPercent": 25,
+      "items": [
+        { "category": "STONE", "id": "VOID_SINGULARITY" },
+        { "category": "CRESCENT", "id": "VOID_ECLIPSE" },
+        { "category": "BACKGROUND", "id": "VOID_ECLIPSE_REALM" }
+      ]
+    },
+    {
+      "id": "bundle_sovereign",
+      "nameAr": "باقة عرش النور الأعلى",
+      "nameEn": "Sovereign Prism Bundle",
+      "descriptionAr": "أفخم تشكيلة في عالم نون: قلم النور وعرش النور وفردوس النور",
+      "descriptionEn": "The pinnacle trio: Supreme Prism, Sovereign Arc & Celestial Palace",
+      "discountPercent": 25,
+      "items": [
+        { "category": "STONE", "id": "QALAM_DIVINE" },
+        { "category": "CRESCENT", "id": "SOVEREIGN_PRISM" },
+        { "category": "BACKGROUND", "id": "PARADISE_ROYAL_PALACE" }
+      ]
+    }
+  ],
+  "chests": [
+    {
+      "id": "chest_scroll",
+      "nameAr": "صندوق المخطوطة",
+      "nameEn": "Scroll Chest",
+      "descriptionAr": "كنز يومي متوازن لمن يبدأ جمع تشكيلته الخاصة",
+      "descriptionEn": "Balanced everyday chest to grow your collection",
+      "priceGold": 200,
+      "rarity": "CLASSIC",
+      "countsTowardPity": true,
+      "odds": [
+        { "rarity": "CLASSIC", "percent": 55 },
+        { "rarity": "RARE", "percent": 30 },
+        { "rarity": "EPIC", "percent": 12 },
+        { "rarity": "MYTHIC", "percent": 2 },
+        { "rarity": "LEGENDARY", "percent": 1 }
+      ]
+    },
+    {
+      "id": "chest_royal",
+      "nameAr": "صندوق الذهب الملكي",
+      "nameEn": "Royal Gilded Chest",
+      "descriptionAr": "فرص مرتفعة للنادر والملحمي مع حماية مضمونة من الحظ السيئ",
+      "descriptionEn": "Elevated Rare & Epic odds with active pity protection",
+      "priceGold": 550,
+      "rarity": "EPIC",
+      "countsTowardPity": true,
+      "odds": [
+        { "rarity": "CLASSIC", "percent": 20 },
+        { "rarity": "RARE", "percent": 35 },
+        { "rarity": "EPIC", "percent": 30 },
+        { "rarity": "MYTHIC", "percent": 11 },
+        { "rarity": "LEGENDARY", "percent": 4 }
+      ]
+    },
+    {
+      "id": "chest_sovereign",
+      "nameAr": "صندوق العرش الأسطوري",
+      "nameEn": "Sovereign Relic Chest",
+      "descriptionAr": "لصائدي الروائع: لا يحتوي على عادي، مع فرصة عالية للأسطوري والخرافي",
+      "descriptionEn": "For true collectors: zero Classic drops, high Mythic & Legendary odds",
+      "priceGold": 1100,
+      "rarity": "LEGENDARY",
+      "countsTowardPity": true,
+      "odds": [
+        { "rarity": "CLASSIC", "percent": 0 },
+        { "rarity": "RARE", "percent": 22 },
+        { "rarity": "EPIC", "percent": 40 },
+        { "rarity": "MYTHIC", "percent": 26 },
+        { "rarity": "LEGENDARY", "percent": 12 }
+      ]
+    }
+  ],
+  "quests": [
+    {
+      "id": "daily_play_2",
+      "scope": "DAILY",
+      "metric": "RUNS",
+      "titleAr": "العب جولتين اليوم",
+      "titleEn": "Play 2 runs today",
+      "target": 2,
+      "rewardGold": 80,
+      "rewardSeasonXp": 60,
+      "rewardLoyaltyXp": 40,
+      "rewardEventTokens": 15
+    },
+    {
+      "id": "daily_waves_3",
+      "scope": "DAILY",
+      "metric": "WAVES",
+      "titleAr": "تجاوز 3 مراحل",
+      "titleEn": "Clear 3 stages",
+      "target": 3,
+      "rewardGold": 120,
+      "rewardSeasonXp": 80,
+      "rewardLoyaltyXp": 50,
+      "rewardEventTokens": 25
+    },
+    {
+      "id": "daily_perfect_4",
+      "scope": "DAILY",
+      "metric": "PERFECTS",
+      "titleAr": "سدد 4 ضربات مثالية",
+      "titleEn": "Land 4 perfect snaps",
+      "target": 4,
+      "rewardGold": 100,
+      "rewardSeasonXp": 70,
+      "rewardLoyaltyXp": 45,
+      "rewardEventTokens": 20
+    },
+    {
+      "id": "weekly_waves_15",
+      "scope": "WEEKLY",
+      "metric": "WAVES",
+      "titleAr": "تجاوز 15 مرحلة هذا الأسبوع",
+      "titleEn": "Clear 15 stages this week",
+      "target": 15,
+      "rewardGold": 380,
+      "rewardSeasonXp": 260,
+      "rewardLoyaltyXp": 140,
+      "rewardEventTokens": 80
+    },
+    {
+      "id": "weekly_runs_10",
+      "scope": "WEEKLY",
+      "metric": "RUNS",
+      "titleAr": "أكمل 10 جولات",
+      "titleEn": "Finish 10 runs",
+      "target": 10,
+      "rewardGold": 300,
+      "rewardSeasonXp": 220,
+      "rewardLoyaltyXp": 120,
+      "rewardEventTokens": 60
+    },
+    {
+      "id": "weekly_score_6000",
+      "scope": "WEEKLY",
+      "metric": "BEST_SCORE",
+      "titleAr": "حقق 6,000 نقطة في جولة واحدة",
+      "titleEn": "Score 6,000 in a single run",
+      "target": 6000,
+      "rewardGold": 450,
+      "rewardSeasonXp": 300,
+      "rewardLoyaltyXp": 160,
+      "rewardEventTokens": 100
+    }
+  ],
+  "seasonPassTiers": [
+    {
+      "tier": 1,
+      "xpRequired": 60,
+      "freeLabelAr": "100 ذهب",
+      "freeLabelEn": "100 Gold",
+      "freeGold": 100,
+      "freeEventTokens": 0,
+      "premiumLabelAr": "ياقوتة ملكية",
+      "premiumLabelEn": "Royal Ruby",
+      "premiumGold": 150,
+      "premiumEventTokens": 25,
+      "premiumItemCategory": "STONE",
+      "premiumItemId": "RUBY_HEART"
+    },
+    {
+      "tier": 2,
+      "xpRequired": 140,
+      "freeLabelAr": "30 ختم موسم",
+      "freeLabelEn": "30 Event Tokens",
+      "freeGold": 0,
+      "freeEventTokens": 30,
+      "premiumLabelAr": "250 ذهب",
+      "premiumLabelEn": "250 Gold",
+      "premiumGold": 250,
+      "premiumEventTokens": 30
+    },
+    {
+      "tier": 3,
+      "xpRequired": 240,
+      "freeLabelAr": "150 ذهب",
+      "freeLabelEn": "150 Gold",
+      "freeGold": 150,
+      "freeEventTokens": 0,
+      "premiumLabelAr": "مخمل عثماني",
+      "premiumLabelEn": "Ottoman Crimson",
+      "premiumGold": 100,
+      "premiumEventTokens": 0,
+      "premiumItemCategory": "CRESCENT",
+      "premiumItemId": "CRIMSON_VELVET"
+    },
+    {
+      "tier": 4,
+      "xpRequired": 360,
+      "freeLabelAr": "40 ختم موسم",
+      "freeLabelEn": "40 Event Tokens",
+      "freeGold": 0,
+      "freeEventTokens": 40,
+      "premiumLabelAr": "300 ذهب",
+      "premiumLabelEn": "300 Gold",
+      "premiumGold": 300,
+      "premiumEventTokens": 40
+    },
+    {
+      "tier": 5,
+      "xpRequired": 500,
+      "freeLabelAr": "220 ذهب",
+      "freeLabelEn": "220 Gold",
+      "freeGold": 220,
+      "freeEventTokens": 20,
+      "premiumLabelAr": "منشور الجمشت",
+      "premiumLabelEn": "Amethyst Prism",
+      "premiumGold": 120,
+      "premiumEventTokens": 0,
+      "premiumItemCategory": "STONE",
+      "premiumItemId": "AMETHYST_HEX"
+    },
+    {
+      "tier": 6,
+      "xpRequired": 660,
+      "freeLabelAr": "50 ختم موسم",
+      "freeLabelEn": "50 Event Tokens",
+      "freeGold": 0,
+      "freeEventTokens": 50,
+      "premiumLabelAr": "400 ذهب",
+      "premiumLabelEn": "400 Gold",
+      "premiumGold": 400,
+      "premiumEventTokens": 50
+    },
+    {
+      "tier": 7,
+      "xpRequired": 840,
+      "freeLabelAr": "280 ذهب",
+      "freeLabelEn": "280 Gold",
+      "freeGold": 280,
+      "freeEventTokens": 0,
+      "premiumLabelAr": "قمر الجليد",
+      "premiumLabelEn": "Moonlit Frost",
+      "premiumGold": 150,
+      "premiumEventTokens": 0,
+      "premiumItemCategory": "BACKGROUND",
+      "premiumItemId": "ARCTIC_MOON"
+    },
+    {
+      "tier": 8,
+      "xpRequired": 1040,
+      "freeLabelAr": "70 ختم موسم",
+      "freeLabelEn": "70 Event Tokens",
+      "freeGold": 0,
+      "freeEventTokens": 70,
+      "premiumLabelAr": "500 ذهب",
+      "premiumLabelEn": "500 Gold",
+      "premiumGold": 500,
+      "premiumEventTokens": 60
+    },
+    {
+      "tier": 9,
+      "xpRequired": 1260,
+      "freeLabelAr": "380 ذهب",
+      "freeLabelEn": "380 Gold",
+      "freeGold": 380,
+      "freeEventTokens": 40,
+      "premiumLabelAr": "نبض النيون",
+      "premiumLabelEn": "Cyber Neon",
+      "premiumGold": 200,
+      "premiumEventTokens": 0,
+      "premiumItemCategory": "CRESCENT",
+      "premiumItemId": "NEON_PULSE"
+    },
+    {
+      "tier": 10,
+      "xpRequired": 1520,
+      "freeLabelAr": "500 ذهب + 100 ختم",
+      "freeLabelEn": "500 Gold + 100 Tokens",
+      "freeGold": 500,
+      "freeEventTokens": 100,
+      "premiumLabelAr": "كوكب المجرة",
+      "premiumLabelEn": "Astral Crown",
+      "premiumGold": 600,
+      "premiumEventTokens": 100,
+      "premiumItemCategory": "STONE",
+      "premiumItemId": "CELESTIAL_CROWN"
+    }
+  ],
+  "loyaltyLevels": [
+    { "level": 1, "xpRequired": 0, "titleAr": "ناسخ ناشئ", "titleEn": "Novice Scribe", "rewardGold": 0 },
+    { "level": 2, "xpRequired": 120, "titleAr": "حافظ الحبر", "titleEn": "Ink Keeper", "rewardGold": 150 },
+    { "level": 3, "xpRequired": 300, "titleAr": "مزخرف الورق", "titleEn": "Folio Artisan", "rewardGold": 250 },
+    { "level": 4, "xpRequired": 560, "titleAr": "خطاط ملكي", "titleEn": "Royal Calligrapher", "rewardGold": 400 },
+    { "level": 5, "xpRequired": 900, "titleAr": "أستاذ التذهيب", "titleEn": "Master Illuminator", "rewardGold": 600 },
+    { "level": 6, "xpRequired": 1350, "titleAr": "عميد نون", "titleEn": "Grand Qalam", "rewardGold": 900 }
+  ],
+  "events": [
+    {
+      "id": "ramadan",
+      "nameAr": "ليالي رمضان",
+      "nameEn": "Ramadan Nights",
+      "subtitleAr": "زخارف الهلال والفوانيس الذهبية بعملة أختام الموسم",
+      "subtitleEn": "Crescent gilding & lantern motifs for Event Tokens",
+      "accentHex": "#FBBF24",
+      "items": [
+        { "category": "STONE", "id": "SAPPHIRE_MOON", "tokenPrice": 90 },
+        { "category": "CRESCENT", "id": "EMERALD_DOMES", "tokenPrice": 140 },
+        { "category": "BACKGROUND", "id": "SUNSET_MIHRAB", "tokenPrice": 280 }
+      ]
+    },
+    {
+      "id": "eid",
+      "nameAr": "بهجة العيد",
+      "nameEn": "Eid Celebration",
+      "subtitleAr": "أشكال احتفالية مشرقة ومظاهر ملكية محدودة",
+      "subtitleEn": "Bright festive relics & limited royal finishes",
+      "accentHex": "#34D399",
+      "items": [
+        { "category": "STONE", "id": "PEARL_LOTUS", "tokenPrice": 120 },
+        { "category": "CRESCENT", "id": "BURNISHED_GOLD", "tokenPrice": 80 },
+        { "category": "BACKGROUND", "id": "ROSE_PALACE", "tokenPrice": 190 }
+      ]
+    },
+    {
+      "id": "winter",
+      "nameAr": "شتاء المخطوطات",
+      "nameEn": "Winter Folio",
+      "subtitleAr": "بلورات الثلج الدمشقية وضوء القمر القطبي",
+      "subtitleEn": "Damascus frost crystals & moonlit glacier frames",
+      "accentHex": "#38BDF8",
+      "items": [
+        { "category": "STONE", "id": "FROST_FLAKE", "tokenPrice": 210 },
+        { "category": "CRESCENT", "id": "FROST_CRYSTAL", "tokenPrice": 200 },
+        { "category": "BACKGROUND", "id": "ARCTIC_MOON", "tokenPrice": 220 }
+      ]
+    },
+    {
+      "id": "anniversary",
+      "nameAr": "ذكرى نون",
+      "nameEn": "Nun Anniversary",
+      "subtitleAr": "إصدارات الذكرى السنوية الأسطورية لهواة الجمع",
+      "subtitleEn": "Legendary anniversary editions for dedicated collectors",
+      "accentHex": "#E879F9",
+      "items": [
+        { "category": "STONE", "id": "CELESTIAL_CROWN", "tokenPrice": 420 },
+        { "category": "CRESCENT", "id": "AURORA_DIVINE", "tokenPrice": 460 },
+        { "category": "BACKGROUND", "id": "GALAXY_INFINITY", "tokenPrice": 480 }
+      ]
+    }
+  ]
+}

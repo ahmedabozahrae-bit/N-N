@@ -1,0 +1,324 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Bootstrapped admin strictly requires verified Google email (case-insensitive)
+    function isAdmin() {
+      return isSignedIn() &&
+             'email' in request.auth.token &&
+             'email_verified' in request.auth.token &&
+             request.auth.token.email is string &&
+             request.auth.token.email.lower() == 'ahmed.abozahrae@gmail.com' &&
+             request.auth.token.email_verified == true;
+    }
+
+    function isValidTimestamp(val) {
+      return val is timestamp && val <= request.time;
+    }
+
+    function isValidEgyptPhone(val) {
+      return val is string && val.matches('^01[0125][0-9]{8}$');
+    }
+
+    function isValidStoreConfig(data) {
+      return data.keys().hasAll(['walletNumber', 'orderTtlMinutes', 'noticeAr', 'updatedAt']) &&
+             data.keys().hasOnly(['walletNumber', 'orderTtlMinutes', 'noticeAr', 'updatedAt']) &&
+             isValidEgyptPhone(data.walletNumber) &&
+             data.orderTtlMinutes is int && data.orderTtlMinutes >= 5 && data.orderTtlMinutes <= 240 &&
+             data.noticeAr is string && data.noticeAr.size() >= 1 && data.noticeAr.size() <= 200 &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCoinPackage(data) {
+      return data.keys().hasAll(['titleAr', 'coins', 'priceEgp', 'badgeAr', 'sortOrder', 'active', 'updatedAt']) &&
+             data.keys().hasOnly(['titleAr', 'coins', 'priceEgp', 'badgeAr', 'sortOrder', 'active', 'updatedAt']) &&
+             data.titleAr is string && data.titleAr.size() >= 1 && data.titleAr.size() <= 40 &&
+             data.coins is int && data.coins > 0 && data.coins <= 1000000 &&
+             data.priceEgp is int && data.priceEgp > 0 && data.priceEgp <= 100000 &&
+             data.badgeAr is string && data.badgeAr.size() <= 28 &&
+             data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 9999 &&
+             data.active is bool &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPlayerWallet(data) {
+      return data.keys().hasAll(['userId', 'displayName', 'coinBalance', 'blocked', 'blockReason', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['userId', 'displayName', 'coinBalance', 'blocked', 'blockReason', 'createdAt', 'updatedAt']) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 30 &&
+             data.coinBalance is int && data.coinBalance >= 0 &&
+             data.blocked is bool &&
+             data.blockReason is string && data.blockReason.size() <= 160 &&
+             data.createdAt is timestamp &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+               'userId', 'playerName', 'orderCode', 'packageId', 'packageTitleAr',
+               'coins', 'amountEgp', 'walletNumber', 'status', 'senderPhone',
+               'txRef', 'txRefNorm', 'hasReceipt', 'rejectReason', 'expiresAtMs',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'playerName', 'orderCode', 'packageId', 'packageTitleAr',
+               'coins', 'amountEgp', 'walletNumber', 'status', 'senderPhone',
+               'txRef', 'txRefNorm', 'hasReceipt', 'rejectReason', 'expiresAtMs',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.playerName is string && data.playerName.size() >= 1 && data.playerName.size() <= 30 &&
+             data.orderCode is string && data.orderCode.size() >= 4 && data.orderCode.size() <= 24 &&
+             data.packageId is string && isValidId(data.packageId) &&
+             data.packageTitleAr is string && data.packageTitleAr.size() >= 1 && data.packageTitleAr.size() <= 40 &&
+             data.coins is int && data.coins > 0 &&
+             data.amountEgp is int && data.amountEgp > 0 &&
+             isValidEgyptPhone(data.walletNumber) &&
+             data.status in ['AWAITING_PAYMENT', 'PENDING_REVIEW', 'APPROVED', 'REJECTED', 'EXPIRED'] &&
+             data.senderPhone is string && data.senderPhone.size() <= 15 &&
+             data.txRef is string && data.txRef.size() <= 40 &&
+             data.txRefNorm is string && data.txRefNorm.size() <= 40 &&
+             data.hasReceipt is bool &&
+             data.rejectReason is string && data.rejectReason.size() <= 200 &&
+             data.expiresAtMs is int && data.expiresAtMs > 0 &&
+             data.createdAt is timestamp &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTxRefLock(data) {
+      return data.keys().hasAll(['userId', 'orderId', 'createdAt']) &&
+             data.keys().hasOnly(['userId', 'orderId', 'createdAt']) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.orderId is string && isValidId(data.orderId) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidReceipt(data) {
+      return data.keys().hasAll(['userId', 'orderId', 'imageBase64', 'mimeType', 'createdAt']) &&
+             data.keys().hasOnly(['userId', 'orderId', 'imageBase64', 'mimeType', 'createdAt']) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.orderId is string && isValidId(data.orderId) &&
+             data.imageBase64 is string && data.imageBase64.size() >= 40 && data.imageBase64.size() <= 700000 &&
+             data.mimeType in ['image/jpeg', 'image/png', 'image/webp'] &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['titleAr', 'bodyAr', 'coinsDelta', 'orderId', 'seen', 'createdAt']) &&
+             data.keys().hasOnly(['titleAr', 'bodyAr', 'coinsDelta', 'orderId', 'seen', 'createdAt']) &&
+             data.titleAr is string && data.titleAr.size() >= 1 && data.titleAr.size() <= 80 &&
+             data.bodyAr is string && data.bodyAr.size() >= 1 && data.bodyAr.size() <= 240 &&
+             data.coinsDelta is int && data.coinsDelta >= 0 &&
+             data.orderId is string && data.orderId.size() <= 80 &&
+             data.seen is bool &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['actorEmail', 'action', 'targetId', 'details', 'createdAt']) &&
+             data.keys().hasOnly(['actorEmail', 'action', 'targetId', 'details', 'createdAt']) &&
+             data.actorEmail is string && data.actorEmail.size() <= 100 &&
+             data.action is string && data.action.size() >= 1 && data.action.size() <= 60 &&
+             data.targetId is string && data.targetId.size() <= 80 &&
+             data.details is string && data.details.size() <= 300 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // Store config (wallet number, TTL, notice)
+    match /store_config/{configId} {
+      allow get: if isSignedIn() && isValidId(configId);
+      allow list: if isSignedIn();
+      allow create, update: if isAdmin() && isValidId(configId) && isValidStoreConfig(incoming());
+      allow delete: if false;
+    }
+
+    // Authoritative coin packages catalog
+    match /coin_packages/{packageId} {
+      allow get: if isSignedIn() && isValidId(packageId);
+      allow list: if isSignedIn();
+      allow create, update: if isAdmin() && isValidId(packageId) && isValidCoinPackage(incoming());
+      allow delete: if isAdmin() && isValidId(packageId);
+    }
+
+    // Per-user wallet balance (zero-trust: players cannot alter coinBalance or blocked flag)
+    match /players/{userId} {
+      allow get: if (isOwner(userId) || isAdmin()) && isValidId(userId);
+      allow list: if isAdmin();
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidPlayerWallet(incoming()) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().coinBalance == 0 &&
+                       incoming().blocked == false &&
+                       incoming().blockReason == '' &&
+                       isValidTimestamp(incoming().createdAt);
+
+      allow update: if isSignedIn() &&
+                       resource != null &&
+                       isValidId(userId) &&
+                       isValidPlayerWallet(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt && (
+                         (isOwner(userId) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])) ||
+                         (isAdmin() &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['coinBalance', 'blocked', 'blockReason', 'updatedAt']))
+                       );
+
+      allow delete: if false;
+    }
+
+    // Vodafone Cash purchase orders (prices & coins verified against /coin_packages on create!)
+    match /orders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) &&
+                    (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() &&
+                     (existing().userId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(orderId) &&
+                       isValidOrder(incoming()) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'AWAITING_PAYMENT' &&
+                       incoming().senderPhone == '' &&
+                       incoming().txRef == '' &&
+                       incoming().txRefNorm == '' &&
+                       incoming().hasReceipt == false &&
+                       incoming().rejectReason == '' &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       (!exists(/databases/$(database)/documents/players/$(request.auth.uid)) ||
+                        get(/databases/$(database)/documents/players/$(request.auth.uid)).data.blocked == false) &&
+                       exists(/databases/$(database)/documents/coin_packages/$(incoming().packageId)) &&
+                       get(/databases/$(database)/documents/coin_packages/$(incoming().packageId)).data.active == true &&
+                       incoming().coins == get(/databases/$(database)/documents/coin_packages/$(incoming().packageId)).data.coins &&
+                       incoming().amountEgp == get(/databases/$(database)/documents/coin_packages/$(incoming().packageId)).data.priceEgp &&
+                       incoming().packageTitleAr == get(/databases/$(database)/documents/coin_packages/$(incoming().packageId)).data.titleAr &&
+                       ((!exists(/databases/$(database)/documents/store_config/main) && incoming().walletNumber == '01026525610') ||
+                        (exists(/databases/$(database)/documents/store_config/main) && incoming().walletNumber == get(/databases/$(database)/documents/store_config/main).data.walletNumber));
+
+      allow update: if isSignedIn() &&
+                       resource != null &&
+                       isValidId(orderId) &&
+                       isValidOrder(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().packageId == existing().packageId &&
+                       incoming().coins == existing().coins &&
+                       incoming().amountEgp == existing().amountEgp &&
+                       incoming().walletNumber == existing().walletNumber &&
+                       incoming().orderCode == existing().orderCode && (
+                         // Action 1: Player submits transfer proof atomically with txRef lock + receipt
+                         (existing().userId == request.auth.uid &&
+                          existing().status == 'AWAITING_PAYMENT' &&
+                          incoming().status == 'PENDING_REVIEW' &&
+                          isValidEgyptPhone(incoming().senderPhone) &&
+                          incoming().txRefNorm.matches('^[A-Z0-9_\\-]{4,40}$') &&
+                          incoming().hasReceipt == true &&
+                          existsAfter(/databases/$(database)/documents/used_tx_refs/$(incoming().txRefNorm)) &&
+                          existsAfter(/databases/$(database)/documents/order_receipts/$(orderId)) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['senderPhone', 'txRef', 'txRefNorm', 'hasReceipt', 'status', 'updatedAt'])) ||
+                         // Action 2: Player marks own awaiting order expired
+                         (existing().userId == request.auth.uid &&
+                          existing().status == 'AWAITING_PAYMENT' &&
+                          incoming().status == 'EXPIRED' &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+                         // Action 3: Admin approves pending order (one-way transition; prevents double approve)
+                         (isAdmin() &&
+                          existing().status == 'PENDING_REVIEW' &&
+                          incoming().status == 'APPROVED' &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+                         // Action 4: Admin rejects pending order with reason
+                         (isAdmin() &&
+                          existing().status == 'PENDING_REVIEW' &&
+                          incoming().status == 'REJECTED' &&
+                          incoming().rejectReason.size() >= 3 &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'rejectReason', 'updatedAt']))
+                       );
+
+      allow delete: if false;
+    }
+
+    // Unique transaction reference claim lock (prevents duplicate tx reuse)
+    match /used_tx_refs/{txRefNorm} {
+      allow get: if isSignedIn() && isValidId(txRefNorm);
+      allow list: if isAdmin();
+      allow create: if isSignedIn() &&
+                       isValidId(txRefNorm) &&
+                       txRefNorm.matches('^[A-Z0-9_\\-]{4,40}$') &&
+                       isValidTxRefLock(incoming()) &&
+                       incoming().userId == request.auth.uid &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       existsAfter(/databases/$(database)/documents/orders/$(incoming().orderId)) &&
+                       getAfter(/databases/$(database)/documents/orders/$(incoming().orderId)).data.userId == request.auth.uid &&
+                       getAfter(/databases/$(database)/documents/orders/$(incoming().orderId)).data.txRefNorm == txRefNorm;
+      allow update, delete: if false;
+    }
+
+    // Isolated receipt proof images (strictly owner or admin readable)
+    match /order_receipts/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) &&
+                    (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() &&
+                       isValidId(orderId) &&
+                       isValidReceipt(incoming()) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().orderId == orderId &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       existsAfter(/databases/$(database)/documents/orders/$(orderId)) &&
+                       getAfter(/databases/$(database)/documents/orders/$(orderId)).data.userId == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Player notifications (admin writes; owner reads & marks seen)
+    match /users/{userId}/notifications/{notifId} {
+      allow get: if (isOwner(userId) || isAdmin()) && isValidId(userId) && isValidId(notifId);
+      allow list: if (isOwner(userId) || isAdmin()) && isValidId(userId);
+      allow create: if isAdmin() && isValidId(userId) && isValidId(notifId) &&
+                       isValidNotification(incoming()) &&
+                       isValidTimestamp(incoming().createdAt);
+      allow update: if isOwner(userId) && resource != null && isValidId(userId) && isValidId(notifId) &&
+                       isValidNotification(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['seen']);
+      allow delete: if false;
+    }
+
+    // Immutable admin audit log
+    match /audit_logs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(logId) &&
+                       isValidAuditLog(incoming()) &&
+                       isValidTimestamp(incoming().createdAt);
+      allow update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "nun-vfcash-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Server-authoritative Vodafone Cash manual payment backend & admin dashboard for Nūn",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/payment.test.js"
+  }
+}

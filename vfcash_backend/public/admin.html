@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة تحكم شحن نون — فودافون كاش</title>
+  <style>
+    :root {
+      --bg: #070e1f;
+      --card: #0d1b30;
+      --card2: #12243f;
+      --gold: #f3c45d;
+      --gold2: #d49627;
+      --text: #faf3e1;
+      --muted: #b9a882;
+      --ok: #34d399;
+      --err: #fb7185;
+      --warn: #fbbf24;
+      --border: rgba(243, 196, 93, 0.28);
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: radial-gradient(circle at top, #122544, var(--bg) 65%); color: var(--text); min-height: 100vh; padding: 18px; }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    h1, h2, h3 { margin: 0 0 10px; color: var(--gold); }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .between { justify-content: space-between; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat { background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .stat .label { font-size: 12px; color: var(--muted); }
+    .stat .val { font-size: 22px; font-weight: 800; color: var(--gold); margin-top: 4px; }
+    input, select, textarea { background: #081224; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+    button { border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700; cursor: pointer; font-size: 13px; }
+    button.gold { background: linear-gradient(180deg, var(--gold), var(--gold2)); color: #091426; }
+    button.ok { background: var(--ok); color: #042116; }
+    button.err { background: var(--err); color: #2b0610; }
+    button.ghost { background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--border); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tab.active { background: var(--gold); color: #091426; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: right; vertical-align: top; }
+    th { color: var(--gold); font-size: 12px; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .b-AWAITING_PAYMENT { background: rgba(255,255,255,0.12); color: #e2e8f0; }
+    .b-PENDING_REVIEW { background: rgba(251,191,36,0.2); color: var(--warn); }
+    .b-APPROVED { background: rgba(52,211,153,0.2); color: var(--ok); }
+    .b-REJECTED { background: rgba(251,113,133,0.2); color: var(--err); }
+    .b-EXPIRED { background: rgba(148,163,184,0.2); color: #94a3b8; }
+    .hidden { display: none !important; }
+    .toast { position: fixed; bottom: 18px; left: 18px; background: #0f2544; border: 1px solid var(--gold); padding: 12px 16px; border-radius: 12px; font-weight: 700; z-index: 99; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 90; }
+    .modal { background: var(--card); border: 1px solid var(--gold); border-radius: 16px; padding: 16px; max-width: 560px; width: 100%; max-height: 90vh; overflow: auto; }
+    .receipt-img { width: 100%; border-radius: 10px; border: 1px solid var(--border); margin: 10px 0; background: #000; }
+    .hint { font-size: 12px; color: var(--muted); }
+    .table-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div id="authCard" class="card" style="max-width:440px;margin:60px auto;">
+    <h2 id="authTitle">دخول لوحة تحكم نون</h2>
+    <p id="authHint" class="hint">تحقق من حالة الإعداد...</p>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+      <input id="adminPassInput" type="password" placeholder="كلمة سر الأدمن (10 أحرف فأكثر)">
+      <button id="authSubmitBtn" class="gold">دخول</button>
+    </div>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="row between card">
+      <div>
+        <h1>لوحة تحكم شحن نون — فودافون كاش</h1>
+        <div class="hint">الموافقة يدوية بعد التأكد من وصول المبلغ إلى محفظتك. صورة الإيصال وحدها ليست إثباتاً.</div>
+      </div>
+      <div class="row">
+        <button id="refreshBtn" class="ghost">تحديث</button>
+        <button id="logoutBtn" class="err">خروج</button>
+      </div>
+    </div>
+
+    <div id="statsGrid" class="stats"></div>
+
+    <div class="tabs">
+      <button class="ghost tab active" data-tab="orders">الطلبات</button>
+      <button class="ghost tab" data-tab="packages">الباقات والأسعار</button>
+      <button class="ghost tab" data-tab="settings">المحفظة والحدود</button>
+      <button class="ghost tab" data-tab="audit">سجل التدقيق</button>
+    </div>
+
+    <div id="tab-orders" class="card">
+      <div class="row" style="margin-bottom:12px;">
+        <input id="searchInput" placeholder="ابحث برقم الطلب أو الهاتف أو رقم العملية..." style="flex:1;min-width:220px;">
+        <select id="statusFilter">
+          <option value="">كل الحالات</option>
+          <option value="PENDING_REVIEW">قيد المراجعة</option>
+          <option value="AWAITING_PAYMENT">منتظر الدفع</option>
+          <option value="APPROVED">مقبول</option>
+          <option value="REJECTED">مرفوض</option>
+          <option value="EXPIRED">منتهي</option>
+        </select>
+        <button id="filterBtn" class="gold">بحث</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>رقم الطلب</th>
+              <th>اللاعب</th>
+              <th>الباقة / المبلغ</th>
+              <th>التحويل</th>
+              <th>الحالة</th>
+              <th>الإجراء</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tab-packages" class="card hidden">
+      <h3>إضافة باقة شحن جديدة</h3>
+      <div class="row card" style="background:var(--card2);">
+        <input id="newPkgTitle" placeholder="اسم الباقة (مثال: حزمة السهرة)" style="min-width:170px;flex:1;">
+        <input id="newPkgCoins" type="number" min="1" placeholder="العملات" style="width:110px;">
+        <input id="newPkgPrice" type="number" min="1" placeholder="السعر (ج)" style="width:105px;">
+        <input id="newPkgBadge" placeholder="شارة العرض (اختياري)" style="width:145px;">
+        <input id="newPkgSort" type="number" min="0" placeholder="الترتيب" style="width:90px;">
+        <button id="addPkgBtn" class="ok">+ إضافة باقة</button>
+      </div>
+      <h3>تعديل الباقات والأسعار والعروض</h3>
+      <div class="hint" style="margin-bottom:10px;">أي باقة مخفية أو محذوفة لا تظهر للاعبين، والأسعار الجديدة تُطبّق فوراً على الطلبات القادمة فقط.</div>
+      <div id="packagesList"></div>
+    </div>
+
+    <div id="tab-settings" class="card hidden">
+      <h3>إعدادات المحفظة والحدود الأمنية</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;max-width:720px;">
+        <label>رقم محفظة فودافون كاش<br><input id="setWallet" style="width:100%;margin-top:4px;"></label>
+        <label>صلاحية الطلب (دقيقة)<br><input id="setTtl" type="number" style="width:100%;margin-top:4px;"></label>
+        <label>أقصى طلبات مفتوحة للاعب<br><input id="setMaxOpen" type="number" style="width:100%;margin-top:4px;"></label>
+        <label>أقصى طلبات يومية للاعب<br><input id="setMaxDaily" type="number" style="width:100%;margin-top:4px;"></label>
+      </div>
+      <div style="margin-top:12px;">
+        <button id="saveSettingsBtn" class="gold">حفظ الإعدادات</button>
+      </div>
+    </div>
+
+    <div id="tab-audit" class="card hidden">
+      <h3>سجل التدقيق الأمني والإجراءات</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>الوقت</th><th>الفاعل</th><th>الإجراء</th><th>الهدف</th><th>التفاصيل</th></tr></thead>
+          <tbody id="auditBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="receiptModal" class="modal-bg hidden">
+  <div class="modal">
+    <div class="row between">
+      <h3 id="modalTitle">صورة الإيصال</h3>
+      <button id="closeModalBtn" class="ghost">إغلاق</button>
+    </div>
+    <img id="receiptPreview" class="receipt-img" alt="صورة إيصال التحويل">
+    <div id="modalMeta" class="hint"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+(() => {
+  // Security: admin bearer token is kept strictly in JS memory (never localStorage).
+  let adminToken = '';
+  let isSetupMode = false;
+  let lastObjectUrl = null;
+
+  const STATUS_AR = {
+    AWAITING_PAYMENT: 'منتظر الدفع',
+    PENDING_REVIEW: 'قيد المراجعة',
+    APPROVED: 'مقبول',
+    REJECTED: 'مرفوض',
+    EXPIRED: 'منتهي'
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, attrs = {}, text = '') => {
+    const node = document.createElement(tag);
+    Object.entries(attrs).forEach(([k, v]) => {
+      if (k === 'className') node.className = v;
+      else if (k === 'onclick') node.addEventListener('click', v);
+      else node.setAttribute(k, String(v));
+    });
+    if (text !== '') node.textContent = text;
+    return node;
+  };
+
+  function toast(msg, isErr = false) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.style.borderColor = isErr ? '#fb7185' : '#34d399';
+    t.classList.remove('hidden');
+    clearTimeout(toast._tid);
+    toast._tid = setTimeout(() => t.classList.add('hidden'), 3200);
+  }
+
+  async function api(path, opts = {}) {
+    const headers = Object.assign({}, opts.headers || {});
+    if (adminToken) headers.Authorization = 'Bearer ' + adminToken;
+    if (opts.body && typeof opts.body === 'object') {
+      headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(opts.body);
+    }
+    const res = await fetch(path, Object.assign({}, opts, { headers }));
+    if (res.status === 401 && adminToken) {
+      adminToken = '';
+      showAuth();
+      throw new Error('انتهت الجلسة، سجل الدخول مجدداً');
+    }
+    return res;
+  }
+
+  function showAuth() {
+    $('app').classList.add('hidden');
+    $('authCard').classList.remove('hidden');
+  }
+
+  async function checkStatus() {
+    const res = await fetch('/api/admin/status');
+    const data = await res.json();
+    isSetupMode = !data.configured;
+    if (isSetupMode) {
+      $('authTitle').textContent = 'إعداد كلمة سر الأدمن لأول مرة';
+      $('authHint').textContent = 'لم يتم ضبط ADMIN_PASSWORD — اختر كلمة سر قوية الآن وسيتم قفل هذا الإعداد فوراً.';
+      $('authSubmitBtn').textContent = 'تعيين كلمة السر والدخول';
+    } else {
+      $('authTitle').textContent = 'دخول لوحة تحكم الأدمن';
+      $('authHint').textContent = 'أدخل كلمة السر للوصول إلى الطلبات والإعدادات.';
+      $('authSubmitBtn').textContent = 'دخول';
+    }
+  }
+
+  $('authSubmitBtn').addEventListener('click', async () => {
+    const password = $('adminPassInput').value;
+    const endpoint = isSetupMode ? '/api/admin/setup' : '/api/admin/login';
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password })
+      });
+      const data = await res.json();
+      if (!res.ok) return toast(data.error || 'فشل الدخول', true);
+      adminToken = data.token;
+      $('adminPassInput').value = '';
+      $('authCard').classList.add('hidden');
+      $('app').classList.remove('hidden');
+      await loadAll();
+    } catch {
+      toast('تعذر الاتصال بالسيرفر', true);
+    }
+  });
+
+  $('logoutBtn').addEventListener('click', () => {
+    adminToken = '';
+    showAuth();
+  });
+
+  document.querySelectorAll('.tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.getAttribute('data-tab');
+      ['orders', 'packages', 'settings', 'audit'].forEach((t) => {
+        $('tab-' + t).classList.toggle('hidden', t !== target);
+      });
+      if (target === 'audit') loadAudit();
+      if (target === 'packages') loadPackages();
+      if (target === 'settings') loadSettings();
+    });
+  });
+
+  $('refreshBtn').addEventListener('click', loadAll);
+  $('filterBtn').addEventListener('click', loadOrders);
+  $('statusFilter').addEventListener('change', loadOrders);
+
+  async function loadAll() {
+    await Promise.all([loadStats(), loadOrders(), loadPackages(), loadSettings()]);
+  }
+
+  async function loadStats() {
+    const res = await api('/api/admin/stats');
+    const s = await res.json();
+    const grid = $('statsGrid');
+    grid.replaceChildren(
+      statCard('مبيعات اليوم', `${s.daily.revenueEgp} ج (${s.daily.count} طلب)`),
+      statCard('مبيعات الشهر', `${s.monthly.revenueEgp} ج (${s.monthly.count} طلب)`),
+      statCard('قيد المراجعة', String(s.pending)),
+      statCard('طلبات مرفوضة', String(s.rejected)),
+      statCard('لاعبون محظورون', String(s.blockedPlayers))
+    );
+  }
+
+  function statCard(label, val) {
+    const box = el('div', { className: 'stat' });
+    box.append(el('div', { className: 'label' }, label), el('div', { className: 'val' }, val));
+    return box;
+  }
+
+  async function loadOrders() {
+    const q = encodeURIComponent($('searchInput').value.trim());
+    const st = encodeURIComponent($('statusFilter').value);
+    const res = await api(`/api/admin/orders?status=${st}&q=${q}`);
+    const data = await res.json();
+    const tbody = $('ordersBody');
+    tbody.replaceChildren();
+    if (!data.orders.length) {
+      const tr = el('tr');
+      const td = el('td', { colspan: '6' }, 'لا توجد طلبات مطابقة.');
+      td.style.textAlign = 'center';
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
+
+    for (const o of data.orders) {
+      const tr = el('tr');
+      const tdCode = el('td');
+      tdCode.append(el('div', {}, o.orderCode), el('div', { className: 'hint' }, new Date(o.createdAt).toLocaleString('ar-EG')));
+
+      const tdPlayer = el('td');
+      tdPlayer.append(
+        el('div', {}, `${o.playerName}${o.playerBlocked ? ' (محظور)' : ''}`),
+        el('div', { className: 'hint' }, `رصيد: ${o.playerBalance} عملة`)
+      );
+
+      const tdPack = el('td');
+      tdPack.append(el('div', {}, `${o.packageTitleAr} — ${o.coins} عملة`), el('div', { className: 'hint' }, `${o.amountEgp} جنيه`));
+
+      const tdPay = el('td');
+      tdPay.append(
+        el('div', {}, o.senderPhone ? `من: ${o.senderPhone}` : 'لم يُرسل بعد'),
+        el('div', { className: 'hint' }, o.txRef ? `عملية: ${o.txRef}` : '')
+      );
+
+      const tdStatus = el('td');
+      tdStatus.append(el('span', { className: `badge b-${o.status}` }, STATUS_AR[o.status] || o.status));
+      if (o.rejectReason) tdStatus.append(el('div', { className: 'hint' }, o.rejectReason));
+
+      const tdAct = el('td');
+      const actRow = el('div', { className: 'row' });
+      if (o.hasReceipt) {
+        actRow.appendChild(el('button', { className: 'ghost', onclick: () => viewReceipt(o) }, 'الإيصال'));
+      }
+      if (o.status === 'PENDING_REVIEW') {
+        actRow.appendChild(el('button', { className: 'ok', onclick: () => approveOrder(o) }, 'قبول'));
+        actRow.appendChild(el('button', { className: 'err', onclick: () => rejectOrder(o) }, 'رفض'));
+      }
+      actRow.appendChild(el('button', {
+        className: 'ghost',
+        onclick: () => toggleBlock(o)
+      }, o.playerBlocked ? 'فك حظر' : 'حظر'));
+      tdAct.appendChild(actRow);
+
+      tr.append(tdCode, tdPlayer, tdPack, tdPay, tdStatus, tdAct);
+      tbody.appendChild(tr);
+    }
+  }
+
+  async function viewReceipt(order) {
+    try {
+      const res = await api(`/api/admin/orders/${encodeURIComponent(order.id)}/receipt`);
+      if (!res.ok) return toast('تعذر جلب صورة الإيصال', true);
+      const blob = await res.blob();
+      if (lastObjectUrl) URL.revokeObjectURL(lastObjectUrl);
+      lastObjectUrl = URL.createObjectURL(blob);
+      $('modalTitle').textContent = `إيصال الطلب ${order.orderCode}`;
+      $('receiptPreview').src = lastObjectUrl;
+      $('modalMeta').textContent = `من: ${order.senderPhone} | رقم العملية: ${order.txRef} | المبلغ المطلوب: ${order.amountEgp} جنيه`;
+      $('receiptModal').classList.remove('hidden');
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
+  $('closeModalBtn').addEventListener('click', () => $('receiptModal').classList.add('hidden'));
+
+  async function approveOrder(order) {
+    if (!confirm(`هل تأكدت من وصول ${order.amountEgp} جنيه لمحفظتك للطلب ${order.orderCode}؟`)) return;
+    const res = await api(`/api/admin/orders/${encodeURIComponent(order.id)}/approve`, { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok) return toast(data.error || 'تعذر القبول', true);
+    toast(`تم قبول الطلب وإضافة ${data.coinsAdded} عملة`);
+    await Promise.all([loadStats(), loadOrders()]);
+  }
+
+  async function rejectOrder(order) {
+    const reason = prompt('اكتب سبب رفض الطلب (سيظهر للاعب):', 'لم يصل التحويل أو البيانات غير مطابقة');
+    if (!reason) return;
+    const res = await api(`/api/admin/orders/${encodeURIComponent(order.id)}/reject`, {
+      method: 'POST',
+      body: { reason }
+    });
+    const data = await res.json();
+    if (!res.ok) return toast(data.error || 'تعذر الرفض', true);
+    toast('تم رفض الطلب وإشعار اللاعب');
+    await Promise.all([loadStats(), loadOrders()]);
+  }
+
+  async function toggleBlock(order) {
+    const nextBlock = !order.playerBlocked;
+    const reason = nextBlock ? (prompt('سبب الحظر:', 'محاولة احتيال / إيصال مزور') || 'نشاط احتيالي') : '';
+    const res = await api('/api/admin/block', {
+      method: 'POST',
+      body: { playerId: order.playerId, phone: order.senderPhone || undefined, block: nextBlock, reason }
+    });
+    if (!res.ok) return toast('تعذر التحديث', true);
+    toast(nextBlock ? 'تم حظر الحساب والرقم' : 'تم فك الحظر');
+    await Promise.all([loadStats(), loadOrders()]);
+  }
+
+  $('addPkgBtn').addEventListener('click', async () => {
+    const titleAr = $('newPkgTitle').value.trim();
+    const coins = Number($('newPkgCoins').value);
+    const priceEgp = Number($('newPkgPrice').value);
+    const badgeAr = $('newPkgBadge').value.trim();
+    const sortRaw = $('newPkgSort').value.trim();
+    const payload = { titleAr, coins, priceEgp, badgeAr, active: true };
+    if (sortRaw !== '') payload.sortOrder = Number(sortRaw);
+
+    const r = await api('/api/admin/packages', { method: 'POST', body: payload });
+    const d = await r.json();
+    if (!r.ok) return toast(d.error || 'تعذر إضافة الباقة', true);
+    $('newPkgTitle').value = '';
+    $('newPkgCoins').value = '';
+    $('newPkgPrice').value = '';
+    $('newPkgBadge').value = '';
+    $('newPkgSort').value = '';
+    toast(`تمت إضافة باقة "${d.package.titleAr}" بنجاح`);
+    await loadPackages();
+  });
+
+  async function loadPackages() {
+    const res = await api('/api/admin/packages');
+    const data = await res.json();
+    const list = $('packagesList');
+    list.replaceChildren();
+    for (const p of data.packages) {
+      const box = el('div', { className: 'row card' });
+      const inTitle = el('input', { value: p.titleAr, placeholder: 'اسم الباقة', style: 'min-width:150px;flex:1;' });
+      const inCoins = el('input', { type: 'number', min: '1', value: p.coins, style: 'width:105px;' });
+      const inPrice = el('input', { type: 'number', min: '1', value: p.priceEgp, style: 'width:95px;' });
+      const inBadge = el('input', { value: p.badgeAr, placeholder: 'شارة العرض', style: 'width:130px;' });
+      const inSort = el('input', { type: 'number', min: '0', value: p.sortOrder, title: 'الترتيب', style: 'width:70px;' });
+      const activeWrap = el('label', { className: 'row hint', style: 'gap:4px;cursor:pointer;' });
+      const inActive = el('input', { type: 'checkbox' });
+      inActive.checked = Boolean(p.active);
+      activeWrap.append(inActive, el('span', {}, 'مفعّلة'));
+
+      const saveBtn = el('button', {
+        className: 'gold',
+        onclick: async () => {
+          const r = await api(`/api/admin/packages/${encodeURIComponent(p.id)}`, {
+            method: 'PUT',
+            body: {
+              titleAr: inTitle.value,
+              coins: Number(inCoins.value),
+              priceEgp: Number(inPrice.value),
+              badgeAr: inBadge.value,
+              sortOrder: Number(inSort.value),
+              active: inActive.checked
+            }
+          });
+          const d = await r.json();
+          if (!r.ok) return toast(d.error || 'فشل الحفظ', true);
+          toast('تم تحديث الباقة بنجاح');
+          await loadPackages();
+        }
+      }, 'حفظ');
+
+      const delBtn = el('button', {
+        className: 'err',
+        onclick: async () => {
+          if (!confirm(`هل تريد حذف باقة "${p.titleAr}" نهائياً؟`)) return;
+          const r = await api(`/api/admin/packages/${encodeURIComponent(p.id)}`, { method: 'DELETE' });
+          const d = await r.json();
+          if (!r.ok) return toast(d.error || 'تعذر الحذف', true);
+          toast('تم حذف الباقة');
+          await loadPackages();
+        }
+      }, 'حذف');
+
+      box.append(
+        inTitle,
+        inCoins,
+        el('span', { className: 'hint' }, 'عملة'),
+        inPrice,
+        el('span', { className: 'hint' }, 'ج'),
+        inBadge,
+        el('span', { className: 'hint' }, 'ترتيب'),
+        inSort,
+        activeWrap,
+        saveBtn,
+        delBtn
+      );
+      list.appendChild(box);
+    }
+  }
+
+  async function loadSettings() {
+    const res = await api('/api/admin/settings');
+    const s = await res.json();
+    $('setWallet').value = s.walletNumber;
+    $('setTtl').value = s.orderTtlMinutes;
+    $('setMaxOpen').value = s.maxOpenOrdersPerPlayer;
+    $('setMaxDaily').value = s.maxDailyOrdersPerPlayer;
+  }
+
+  $('saveSettingsBtn').addEventListener('click', async () => {
+    const res = await api('/api/admin/settings', {
+      method: 'PUT',
+      body: {
+        walletNumber: $('setWallet').value,
+        orderTtlMinutes: Number($('setTtl').value),
+        maxOpenOrdersPerPlayer: Number($('setMaxOpen').value),
+        maxDailyOrdersPerPlayer: Number($('setMaxDaily').value)
+      }
+    });
+    const d = await res.json();
+    if (!res.ok) return toast(d.error || 'خطأ في الحفظ', true);
+    toast('تم حفظ إعدادات المحفظة والحدود');
+  });
+
+  async function loadAudit() {
+    const res = await api('/api/admin/audit');
+    const data = await res.json();
+    const tbody = $('auditBody');
+    tbody.replaceChildren();
+    for (const l of data.logs) {
+      const tr = el('tr');
+      tr.append(
+        el('td', {}, new Date(l.createdAt).toLocaleString('ar-EG')),
+        el('td', {}, l.actor),
+        el('td', {}, l.action),
+        el('td', {}, `${l.targetType} ${l.targetId || ''}`),
+        el('td', { className: 'hint' }, l.details)
+      );
+      tbody.appendChild(tr);
+    }
+  }
+
+  checkStatus();
+})();
+</script>
+</body>
+</html>
